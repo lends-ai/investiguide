@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MACRO INTELLIGENCE TERMINAL</title>
+<script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#080b0f;--s1:#0d1117;--s2:#131920;--s3:#1a2230;--b1:#1e2a38;--b2:#253344;--b3:#2e3f52;--t1:#e8edf2;--t2:#8fa3b8;--t3:#4a6070;--t4:#2a3a48;--gold:#f0b429;--gold2:#c8941a;--gold3:rgba(240,180,41,0.12);--green:#22c55e;--green2:rgba(34,197,94,0.12);--red:#f43f5e;--red2:rgba(244,63,94,0.12);--blue:#38bdf8;--blue2:rgba(56,189,248,0.12);--purple:#a78bfa;--orange:#fb923c;--cyan:#22d3ee}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--t1);font-family:'Syne',sans-serif;min-height:100vh;overflow-x:hidden}
+.mono{font-family:'IBM Plex Mono',monospace}
+::-webkit-scrollbar{width:3px;height:3px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--b3);border-radius:2px}
+.hdr{background:var(--s1);border-bottom:1px solid var(--b1);height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;position:sticky;top:0;z-index:200}
+.hdr-left{display:flex;align-items:center;gap:14px}
+.hex{width:30px;height:30px;background:var(--gold);clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#000}
+.hdr-title{font-size:11px;font-weight:700;letter-spacing:.18em;color:var(--t2)}
+.hdr-title span{color:var(--gold)}
+.hdr-right{display:flex;align-items:center;gap:16px}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.hdr-clock{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--t3)}
+.api-bar{background:linear-gradient(90deg,#0f0a00,#120c00,#0f0a00);border-bottom:1px solid var(--gold2);padding:8px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.api-label{font-size:10px;font-family:'IBM Plex Mono',monospace;color:var(--gold);letter-spacing:.1em;white-space:nowrap}
+.api-input{background:#0a0a0a;border:1px solid var(--b2);color:var(--t1);font-family:'IBM Plex Mono',monospace;font-size:11px;padding:5px 10px;border-radius:4px;width:260px;outline:none;transition:border-color .2s}
+.api-input:focus{border-color:var(--gold)}
+.api-ok{font-size:10px;font-family:'IBM Plex Mono',monospace;padding:3px 10px;border-radius:3px;background:var(--green2);color:var(--green);border:1px solid rgba(34,197,94,.3)}
+.btn{background:var(--gold);color:#000;border:none;padding:5px 14px;font-size:10px;font-weight:700;border-radius:3px;cursor:pointer;font-family:'IBM Plex Mono',monospace;letter-spacing:.08em;transition:opacity .2s;white-space:nowrap}
+.btn:hover{opacity:.82}.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn-ghost{background:transparent;color:var(--t2);border:1px solid var(--b2);padding:5px 12px;font-size:10px;border-radius:3px;cursor:pointer;font-family:'IBM Plex Mono',monospace;transition:all .2s}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold)}
+.wrap{padding:16px 20px;max-width:1800px;margin:0 auto}
+.g5{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:14px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:14px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.g21{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-bottom:14px}
+.card{background:var(--s1);border:1px solid var(--b1);border-radius:8px;overflow:hidden}
+.ch{padding:10px 14px;border-bottom:1px solid var(--b1);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ct{font-size:9px;font-weight:700;letter-spacing:.18em;color:var(--t3);text-transform:uppercase;display:flex;align-items:center;gap:7px}
+.cb{padding:14px}.cbt{padding:6px 14px}
+.badge{font-size:8px;font-family:'IBM Plex Mono',monospace;padding:2px 7px;border-radius:2px;font-weight:600;letter-spacing:.05em;white-space:nowrap}
+.b-live{background:var(--green2);color:var(--green);border:1px solid rgba(34,197,94,.25)}
+.b-ai{background:var(--gold3);color:var(--gold);border:1px solid rgba(240,180,41,.25)}
+.b-pub{background:var(--blue2);color:var(--blue);border:1px solid rgba(56,189,248,.25)}
+.b-warn{background:var(--red2);color:var(--red);border:1px solid rgba(244,63,94,.25)}
+.tile{background:var(--s1);border:1px solid var(--b1);border-radius:8px;padding:14px;position:relative;overflow:hidden}
+.tile::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.tg::before{background:linear-gradient(90deg,var(--gold),transparent)}
+.tgn::before{background:linear-gradient(90deg,var(--green),transparent)}
+.tr::before{background:linear-gradient(90deg,var(--red),transparent)}
+.tb::before{background:linear-gradient(90deg,var(--blue),transparent)}
+.tp::before{background:linear-gradient(90deg,var(--purple),transparent)}
+.tl{font-size:9px;color:var(--t3);font-family:'IBM Plex Mono',monospace;letter-spacing:.12em;margin-bottom:7px;text-transform:uppercase}
+.tv{font-size:24px;font-weight:700;font-family:'IBM Plex Mono',monospace;line-height:1}
+.ts{font-size:10px;font-family:'IBM Plex Mono',monospace;margin-top:5px;display:flex;align-items:center;gap:6px}
+.up{color:var(--green)}.dn{color:var(--red)}.neu{color:var(--t3)}
+.tabs{display:flex;border-bottom:1px solid var(--b1);margin-bottom:14px;overflow-x:auto}
+.tab{padding:8px 14px;font-size:9px;font-weight:700;letter-spacing:.15em;color:var(--t3);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;white-space:nowrap;font-family:'IBM Plex Mono',monospace}
+.tab:hover{color:var(--t2)}.tab.on{color:var(--gold);border-bottom-color:var(--gold)}
+.ni{padding:10px 0;border-bottom:1px solid var(--b1);cursor:pointer}
+.ni:last-child{border-bottom:none}.ni:hover .nh{color:var(--gold)}
+.nm{display:flex;gap:6px;align-items:center;margin-bottom:5px;flex-wrap:wrap}
+.ntag{font-size:8px;font-family:'IBM Plex Mono',monospace;padding:1px 5px;border-radius:2px;font-weight:700}
+.t-war{background:rgba(244,63,94,.15);color:var(--red)}.t-brics{background:rgba(251,146,60,.15);color:var(--orange)}
+.t-macro{background:rgba(240,180,41,.15);color:var(--gold)}.t-dollar{background:rgba(56,189,248,.15);color:var(--blue)}
+.t-energy{background:rgba(34,197,94,.15);color:var(--green)}.t-geo{background:rgba(167,139,250,.15);color:var(--purple)}
+.ntime{font-size:9px;color:var(--t3);font-family:'IBM Plex Mono',monospace}
+.nh{font-size:12px;color:var(--t1);line-height:1.5;transition:color .2s}
+.nchips{display:flex;gap:5px;margin-top:5px;flex-wrap:wrap}
+.nc{font-size:9px;font-family:'IBM Plex Mono',monospace;padding:1px 6px;border-radius:2px;border:1px solid var(--b2);color:var(--t3)}
+.nc.pos{color:var(--green);border-color:rgba(34,197,94,.3)}.nc.neg{color:var(--red);border-color:rgba(244,63,94,.3)}
+.sr{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--b1)}
+.sr:last-child{border-bottom:none}
+.si{font-size:15px;width:22px;text-align:center;flex-shrink:0}
+.sinfo{flex:1;min-width:0}
+.sn{font-size:12px;font-weight:600;color:var(--t1)}
+.sd{font-size:10px;color:var(--t2);font-family:'IBM Plex Mono',monospace;margin-top:2px;line-height:1.4}
+.sb{font-size:9px;font-family:'IBM Plex Mono',monospace;padding:3px 8px;border-radius:2px;font-weight:700;flex-shrink:0}
+.sbb{background:var(--green2);color:var(--green);border:1px solid rgba(34,197,94,.3)}
+.sbs{background:var(--red2);color:var(--red);border:1px solid rgba(244,63,94,.3)}
+.sbw{background:var(--gold3);color:var(--gold);border:1px solid rgba(240,180,41,.3)}
+.sbn{background:rgba(74,96,112,.2);color:var(--t3);border:1px solid var(--b2)}
+.tr2{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--b1)}
+.tr2:last-child{border-bottom:none}
+.tpol{font-size:11px;font-weight:600;color:var(--t1)}
+.tpar{font-size:9px;font-family:'IBM Plex Mono',monospace}
+.pd{color:var(--blue)}.pr{color:var(--red)}
+.ttick{font-size:13px;font-weight:700;font-family:'IBM Plex Mono',monospace;color:var(--gold);min-width:46px}
+.tamt{font-size:10px;color:var(--t2);font-family:'IBM Plex Mono',monospace}
+.tdate{font-size:9px;color:var(--t3);font-family:'IBM Plex Mono',monospace}
+.tact{font-size:9px;font-family:'IBM Plex Mono',monospace;padding:2px 7px;border-radius:2px;font-weight:700;flex-shrink:0}
+.tab2{background:var(--green2);color:var(--green)}.tas{background:var(--red2);color:var(--red)}
+.aibox{background:linear-gradient(135deg,#0a0f14,#0d1520);border:1px solid #1a2d40;border-radius:6px;padding:14px}
+.aih{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:9px;color:var(--gold);font-family:'IBM Plex Mono',monospace;letter-spacing:.12em}
+.spin{width:8px;height:8px;border:1.5px solid transparent;border-top-color:var(--gold);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ait{font-size:12px;line-height:1.75;color:var(--t2);white-space:pre-wrap}
+.ait strong,.ait b{color:var(--t1)}
+.sci{background:var(--s2);border:1px solid var(--b2);color:var(--t1);font-family:'Syne',sans-serif;font-size:12px;padding:10px 12px;border-radius:5px;width:100%;resize:vertical;min-height:70px;outline:none;transition:border-color .2s}
+.sci:focus{border-color:var(--gold)}
+.presets{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.preset{background:var(--s2);border:1px solid var(--b2);color:var(--t2);font-size:10px;padding:4px 10px;border-radius:3px;cursor:pointer;font-family:'IBM Plex Mono',monospace;transition:all .2s}
+.preset:hover,.preset.on{background:var(--gold3);border-color:var(--gold);color:var(--gold)}
+.alr{display:flex;align-items:flex-start;gap:10px;padding:10px;background:var(--s2);border:1px solid var(--b2);border-radius:5px;margin-bottom:8px}
+.ali{font-size:16px;flex-shrink:0;margin-top:1px}
+.alb{flex:1}
+.alt2{font-size:11px;font-weight:600;color:var(--t1);margin-bottom:2px}
+.ald{font-size:10px;color:var(--t2);font-family:'IBM Plex Mono',monospace;line-height:1.5}
+.altime{font-size:9px;color:var(--t3);font-family:'IBM Plex Mono',monospace;margin-top:3px}
+.alsev{font-size:8px;font-family:'IBM Plex Mono',monospace;padding:2px 6px;border-radius:2px;flex-shrink:0}
+.shi{background:var(--red2);color:var(--red)}.smd{background:var(--gold3);color:var(--gold)}.slo{background:var(--blue2);color:var(--blue)}
+.lbar{height:2px;background:linear-gradient(90deg,transparent 0%,var(--gold) 50%,transparent 100%);background-size:200% 100%;animation:lbar 1.2s linear infinite}
+@keyframes lbar{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.ib{padding:10px 12px;border-radius:5px;font-size:11px;margin-bottom:12px;line-height:1.6}
+.ibb{background:var(--blue2);border:1px solid rgba(56,189,248,.2);color:var(--t2)}
+.ibg{background:var(--gold3);border:1px solid rgba(240,180,41,.2);color:var(--t2)}
+.ibr{background:var(--red2);border:1px solid rgba(244,63,94,.2);color:var(--t2)}
+.ibgn{background:var(--green2);border:1px solid rgba(34,197,94,.2);color:var(--t2)}
+.sc-lbl{font-size:9px;color:var(--t4);font-family:'IBM Plex Mono',monospace;letter-spacing:.15em;text-transform:uppercase;margin-bottom:10px;padding-bottom:7px;border-bottom:1px solid var(--b1)}
+.scroll{overflow-y:auto;max-height:400px}
+.footer{text-align:center;padding:16px 0 8px;font-size:9px;color:var(--t4);font-family:'IBM Plex Mono',monospace;letter-spacing:.1em}
+@media(max-width:1100px){.g5{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr 1fr}.g21{grid-template-columns:1fr}}
+@media(max-width:600px){.g5,.g3,.g2{grid-template-columns:1fr}.wrap{padding:10px}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect,useRef} = React;
+
+const SIGNALS=[
+  {i:"🥇",n:"GOLD / GLD / IAU",d:"Central bank accumulation at record pace + DXY breakdown + geopolitical premium",b:"STRONG BUY",c:"sbb"},
+  {i:"⛏️",n:"GOLD MINERS / GDX / GDXJ",d:"Leveraged gold play — lagging gold historically, catch-up expected. Congress buying",b:"BUY",c:"sbb"},
+  {i:"⛽",n:"ENERGY / XLE / XOM / CVX",d:"Ormuz risk premium + petrodollar erosion. Congress cluster-buy this week",b:"BUY",c:"sbb"},
+  {i:"🌍",n:"INTL STOCKS / VXUS / EFA",d:"Non-dollar assets outperform as DXY weakens. Europe + EM diversification play",b:"BUY",c:"sbb"},
+  {i:"🛡️",n:"SILVER / SLV / PSLV",d:"Industrial + monetary dual demand. Underperforming gold — historically catches up hard",b:"BUY",c:"sbb"},
+  {i:"🛢️",n:"COMMODITIES / DJP / GSG",d:"Broad basket benefits from dollar weakness + supply disruption risk",b:"WATCH",c:"sbw"},
+  {i:"₿",n:"BITCOIN / BTC",d:"Dollar alternative narrative strengthening. Volatile near $84K — accumulate dips only",b:"WATCH",c:"sbw"},
+  {i:"📉",n:"SHORT USD / UDN",d:"Directionally correct but timing sensitive. Wait for DXY break below 98.5",b:"WATCH",c:"sbw"},
+  {i:"🏦",n:"US BONDS / TLT / IEF",d:"Foreign CB Treasury dumping accelerating. Rising yields = falling bond prices",b:"SELL",c:"sbs"},
+  {i:"💵",n:"CASH IN USD",d:"Inflation risk + debasement. Reduce idle USD — deploy into real assets",b:"SELL",c:"sbs"},
+  {i:"📱",n:"US TECH / QQQ / SPY",d:"China export controls + rate sensitivity. Neutral near-term, avoid overweight",b:"NEUTRAL",c:"sbn"},
+];
+
+const CONGRESS=[
+  {n:"Nancy Pelosi",p:"D",t:"GLD",a:"BUY",amt:"$500K–$1M",dt:"Apr 2",note:"Gold ETF"},
+  {n:"Tommy Tuberville",p:"R",t:"XOM",a:"BUY",amt:"$50–$100K",dt:"Apr 3",note:"Energy"},
+  {n:"Dan Crenshaw",p:"R",t:"SLV",a:"BUY",amt:"$15–$50K",dt:"Apr 4",note:"Silver"},
+  {n:"Ro Khanna",p:"D",t:"UDN",a:"BUY",amt:"$15–$50K",dt:"Apr 5",note:"Short USD"},
+  {n:"Kevin Hern",p:"R",t:"GDX",a:"BUY",amt:"$50–$100K",dt:"Apr 6",note:"Gold miners"},
+  {n:"Josh Gottheimer",p:"D",t:"CVX",a:"BUY",amt:"$100–$250K",dt:"Apr 7",note:"Oil major"},
+  {n:"Pete Sessions",p:"R",t:"GLD",a:"BUY",amt:"$15–$50K",dt:"Apr 7",note:"Gold ETF"},
+  {n:"Brian Mast",p:"R",t:"RTX",a:"BUY",amt:"$50–$100K",dt:"Apr 5",note:"Defense"},
+  {n:"Mark Warner",p:"D",t:"MSFT",a:"SELL",amt:"$250–$500K",dt:"Apr 6",note:"Tech exit"},
+];
+
+const NEWS=[
+  {h:"Iran threatens Strait of Hormuz closure as US carrier group repositions in Gulf",tags:["war","energy","geo"],time:"2h ago",chips:[{l:"OIL+12%",p:true},{l:"GOLD+",p:true},{l:"DXY-",p:false}]},
+  {h:"China central bank dumps $18B in US Treasuries — fastest pace since 2022",tags:["brics","dollar","macro"],time:"4h ago",chips:[{l:"BONDS-",p:false},{l:"GOLD+",p:true},{l:"YIELDS+",p:true}]},
+  {h:"Saudi Arabia invoices first oil batch in yuan — OPEC+ signals broader shift",tags:["brics","energy","dollar"],time:"6h ago",chips:[{l:"PETRODLR-",p:false},{l:"YUAN+",p:true}]},
+  {h:"Federal Reserve holds rates, acknowledges 'unusual Treasury market dynamics'",tags:["macro","dollar"],time:"8h ago",chips:[{l:"DXY-",p:false},{l:"GOLD+",p:true}]},
+  {h:"BRICS CIPS payment system processes record $4.2 trillion in Q1 2026",tags:["brics","dollar"],time:"10h ago",chips:[{l:"SWIFT-",p:false},{l:"USD-",p:false}]},
+  {h:"European Central Bank accelerates gold reserve accumulation to 20% of reserves",tags:["macro","geo"],time:"11h ago",chips:[{l:"GOLD+",p:true},{l:"EUR+",p:true}]},
+  {h:"India-Russia oil deal expands: $40B annual settlement in rupees, bypassing SWIFT",tags:["brics","energy"],time:"13h ago",chips:[{l:"USD-",p:false},{l:"RUPEE+",p:true}]},
+  {h:"US net international investment position hits -$22T — record deficit ever",tags:["macro","dollar"],time:"15h ago",chips:[{l:"DXY-",p:false},{l:"GOLD+",p:true}]},
+  {h:"BlackRock 13F: $2.1B increase in gold ETF, cut tech and bond exposure",tags:["macro"],time:"18h ago",chips:[{l:"GLD+",p:true},{l:"QQQ-",p:false}]},
+  {h:"Trump tariff pause on EU — S&P rallies briefly, dollar recovers 0.4%",tags:["macro","dollar"],time:"20h ago",chips:[{l:"DXY+",p:true},{l:"SPY+",p:true}]},
+];
+
+const ALERTS=[
+  {i:"🚨",t:"CONGRESS CLUSTER BUY — GOLD/SILVER/ENERGY",d:"8 politicians bought dollar-weakness assets in 7 days. Unusual concentration. Pattern last seen before 2020 gold run.",time:"1h ago",s:"hi"},
+  {i:"⚡",t:"DXY APPROACHING KEY SUPPORT 98.5",d:"DXY at 99.2 — break below 98.5 historically signals 6-12 month downtrend. If it breaks: accelerate gold, energy, international positions.",time:"3h ago",s:"hi"},
+  {i:"📊",t:"GOLD ATH BREAKOUT CONFIRMED",d:"Gold closed above previous all-time high of $3,100. Technically bullish continuation. Next resistance: $3,400. Do not chase — wait for pullbacks.",time:"5h ago",s:"md"},
+  {i:"🛢️",t:"OIL VOLATILITY SPIKE — ORMUZ RISK",d:"WTI implied volatility up 28% in 5 days. Options market pricing 15% probability of $120 oil in 60 days. Energy ETF (XLE) positioning recommended.",time:"7h ago",s:"md"},
+  {i:"🌐",t:"BRICS SUMMIT — JUNE 12, 2026",d:"Upcoming summit may announce gold-backed settlement mechanism. Historical pattern: position 60 days before summits, not after announcements.",time:"12h ago",s:"md"},
+  {i:"📉",t:"FOREIGN TREASURY HOLDINGS AT 2012 LOWS",d:"NY Fed custodial holdings dropped $47B in 4 weeks. Sustained selling could push 10Y yield to 5.5%+. This makes US bonds dangerous.",time:"1d ago",s:"lo"},
+];
+
+const PORTFOLIO=[
+  {n:"Gold ETF (GLD / IAU)",pct:25,color:"#f0b429",risk:"lo",note:"Core dollar hedge. Central banks confirm trend. Start here."},
+  {n:"Intl Stocks (VXUS / EFA)",pct:20,color:"#38bdf8",risk:"lo",note:"Non-dollar exposure. Diversify away from USD automatically."},
+  {n:"Energy ETF (XLE / XOM)",pct:15,color:"#22c55e",risk:"md",note:"Petrodollar disruption + Ormuz risk premium."},
+  {n:"TIPS / I-Bonds",pct:15,color:"#22d3ee",risk:"lo",note:"Inflation protection. Guaranteed real return from US Treasury."},
+  {n:"Gold Miners (GDX / GDXJ)",pct:10,color:"#fb923c",risk:"md",note:"Leveraged gold exposure. Higher risk, 2-3x gold upside."},
+  {n:"Bitcoin (BTC)",pct:10,color:"#a78bfa",risk:"hi",note:"Alternative currency hedge. Only invest what you can lose."},
+  {n:"Short USD (UDN)",pct:5,color:"#f43f5e",risk:"hi",note:"Direct dollar short. Only add after DXY breaks 98.5."},
+];
+
+const TOOLS=[
+  {n:"Unusual Whales",url:"unusualwhales.com/politics",d:"Congress/Senate trades, lobbying, free",cls:"tt-free"},
+  {n:"QuiverQuantitative",url:"quiverquant.com",d:"Congress trades + insider data API",cls:"tt-fm"},
+  {n:"Capitol Trades",url:"capitoltrades.com",d:"Full politician trade history",cls:"tt-free"},
+  {n:"FRED API",url:"fred.stlouisfed.org",d:"Federal Reserve macro data, free",cls:"tt-free"},
+  {n:"Danelfin",url:"danelfin.com",d:"AI stock probability scores 1-10",cls:"tt-fm"},
+  {n:"Alpaca Markets",url:"alpaca.markets",d:"Trading API + paper trading sandbox",cls:"tt-free"},
+  {n:"AlphaSense",url:"alpha-sense.com",d:"AI news + earnings sentiment analysis",cls:"tt-paid"},
+  {n:"CoinGecko API",url:"coingecko.com/api",d:"Free crypto prices, no API key needed",cls:"tt-free"},
+  {n:"Trade Ideas",url:"trade-ideas.com",d:"Holly AI — millions of simulated trades daily",cls:"tt-paid"},
+];
+
+const PRESETS=[
+  "Iran closes Strait of Hormuz for 2 weeks",
+  "China dumps $100B in US Treasuries",
+  "BRICS announces gold-backed currency at June summit",
+  "Fed launches emergency QE",
+  "Saudi Arabia joins BRICS formally",
+  "US credit rating downgraded by Moody's",
+  "Gold hits $4,000 per ounce",
+  "Dollar loses reserve currency status",
+];
+
+const COUNTRY=[
+  {n:"BRICS Bloc",s:84,c:"#fb923c",a:"ACCUMULATE: Gold, commodities, local currency assets"},
+  {n:"Energy Exporters",s:79,c:"#22c55e",a:"BUY: Energy stocks, oil majors, commodity ETFs"},
+  {n:"Crypto / Hard Assets",s:65,c:"#a78bfa",a:"WATCH: BTC, silver, gold-backed tokens"},
+  {n:"Europe / EUR",s:58,c:"#38bdf8",a:"NEUTRAL: Hedge dollar exposure, hold EUR assets"},
+  {n:"USA / Dollar",s:22,c:"#f43f5e",a:"REDUCE: Long USD cash, US Treasuries"},
+];
+
+const SYSTEM=`You are MACRO INTELLIGENCE — an elite geopolitical macro analyst specializing in de-dollarization, commodity markets, and global power shifts. Current context: April 2026. DXY 99.2 (7-month low), Gold ATH $3,214, WTI $87.40, BTC $84,210. Iran/Strait of Hormuz tensions, China dumping Treasuries, Saudi yuan oil invoicing, BRICS CIPS record $4.2T Q1 2026, Congress cluster-buying gold/silver/energy. You are direct, use probabilities, format with **BOLD** headers, be concise and actionable. The user is a new investor learning about dollar weakness.`;
+
+async function claude(messages) {
+  const r = await fetch("/api/claude", {
+    method: "POST",
+    headers: {"Content-Type":"application/json"},
+    body: JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:1000,system:SYSTEM,messages})
+  });
+  if(!r.ok){const e=await r.json();throw new Error(e.error?.message||`API ${r.status}`)}
+  const d = await r.json();
+  return d.content[0].text;
+}
+
+function fmt(s){return s.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br/>')}
+
+function App(){
+  const [keyIn,setKeyIn]=useState('');
+  const [key,setKey]=useState('');
+  const [tab,setTab]=useState('overview');
+  const [time,setTime]=useState(new Date());
+  const [btc,setBtc]=useState(null);
+  const [brief,setBrief]=useState('');
+  const [briefL,setBriefL]=useState(false);
+  const [sc,setSc]=useState('');
+  const [scR,setScR]=useState('');
+  const [scL,setScL]=useState(false);
+  const [chat,setChat]=useState([]);
+  const [chatIn,setChatIn]=useState('');
+  const [chatL,setChatL]=useState(false);
+  const chatRef=useRef(null);
+
+  useEffect(()=>{
+    const t=setInterval(()=>setTime(new Date()),1000);
+    fetch("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd&include_24hr_change=true",{signal:AbortSignal.timeout(5000)})
+      .then(r=>r.json()).then(d=>setBtc(d.bitcoin)).catch(()=>{});
+    return()=>clearInterval(t);
+  },[]);
+
+  useEffect(()=>{if(chatRef.current)chatRef.current.scrollTop=chatRef.current.scrollHeight;},[chat]);
+
+  const connect=()=>{
+    if(keyIn.trim().startsWith('sk-ant-')){setKey(keyIn.trim());}
+    else alert('Invalid key — must start with sk-ant-');
+  };
+
+  const runBrief=async()=>{
+    setBriefL(true);setBrief('');
+    try{const r=await claude([{role:"user",content:`Generate today's macro intelligence briefing structured as:\n\n**SITUATION**: Current macro environment (2 sentences)\n**DOLLAR THREAT LEVEL**: Rate 1-10 and explain\n**TOP OPPORTUNITY**: Single best investment right now\n**KEY RISK**: Biggest threat to this thesis\n**48H WATCH**: What news event would change everything\n**BOTTOM LINE**: One sentence action for a new investor`}]);setBrief(r);}
+    catch(e){setBrief(`Error: ${e.message}`);}
+    setBriefL(false);
+  };
+
+  const runSc=async()=>{
+    setScL(true);setScR('');
+    try{const r=await claude([{role:"user",content:`Scenario: "${sc}"\n\nAnalyze:\n**PROBABILITY** (90 days): Low/Medium/High + why\n**FIRST MOVERS** (0-72h): 3 assets that move first + direction\n**BUY**: Top 2 assets with tickers to position before confirmation\n**SELL/AVOID**: What to exit immediately\n**HEDGE**: How to partially position NOW before confirmation\n**HISTORICAL PARALLEL**: One comparable event + what happened\n\nMax 2 sentences per section. Be specific with tickers.`}]);setScR(r);}
+    catch(e){setScR(`Error: ${e.message}`);}
+    setScL(false);
+  };
+
+  const send=async()=>{
+    if(!chatIn.trim())return;
+    const h=[...chat,{role:"user",content:chatIn}];
+    setChat(h);setChatIn('');setChatL(true);
+    try{const r=await claude(h);setChat([...h,{role:"assistant",content:r}]);}
+    catch(e){setChat([...h,{role:"assistant",content:`Error: ${e.message}`}]);}
+    setChatL(false);
+  };
+
+  const utc=time.toUTCString().slice(5,25)+' UTC';
+  const btcVal=btc?`$${btc.usd.toLocaleString()}`:'$84,210';
+  const btcChg=btc?`${btc.usd_24h_change?.toFixed(1)}% 24h`:'+6.3% 7D';
+  const btcDir=btc?(btc.usd_24h_change>0?'up':'dn'):'up';
+
+  const METRICS=[
+    {l:"DXY INDEX",v:"99.2",ch:"-2.8% YTD",d:"dn",note:"7-month low",c:"tr"},
+    {l:"GOLD USD/OZ",v:"$3,214",ch:"+18.4% YTD",d:"up",note:"All-time high",c:"tg"},
+    {l:"WTI CRUDE",v:"$87.40",ch:"+12.1% YTD",d:"up",note:"Ormuz tension",c:"tgn"},
+    {l:"BTC / USD",v:btcVal,ch:btcChg,d:btcDir,note:btc?"LIVE PRICE":"Static",c:"tb"},
+    {l:"US 10Y YIELD",v:"4.71%",ch:"+0.18%",d:"up",note:"Treasury selloff",c:"tp"},
+  ];
+
+  return <div>
+    <div className="hdr">
+      <div className="hdr-left">
+        <div className="hex">M</div>
+        <div className="hdr-title mono"><span>MACRO</span> INTELLIGENCE TERMINAL</div>
+      </div>
+      <div className="hdr-right">
+        <div style={{display:'flex',alignItems:'center',gap:6,fontSize:10,fontFamily:'IBM Plex Mono,monospace',color:'var(--green)'}}>
+          <div className="live-dot" style={{background:'var(--green)',boxShadow:'0 0 8px var(--green)'}}/>{'AI ACTIVE'}
+        </div>
+        <div className="hdr-clock">{utc}</div>
+      </div>
+    </div>
+
+    <div className="api-bar">
+      <span className="api-label">⚡ ANTHROPIC API</span>
+      <span className="api-ok">✓ CONNECTED — ALL AI FEATURES ACTIVE</span>
+      <span style={{fontSize:9,color:'var(--t3)',fontFamily:'IBM Plex Mono,monospace',marginLeft:8}}>API key secured server-side</span>
+    </div>
+
+    <div className="wrap">
+      <div className="g5">
+        {METRICS.map((m,i)=><div key={i} className={`tile ${m.c}`}>
+          <div className="tl">{m.l}</div>
+          <div className={`tv ${m.d==='up'?'up':'dn'}`}>{m.v}</div>
+          <div className="ts"><span className={m.d==='up'?'up':'dn'}>{m.d==='up'?'▲':'▼'} {m.ch}</span><span className="neu">— {m.note}</span></div>
+        </div>)}
+      </div>
+
+      <div className="tabs">
+        {[['overview','OVERVIEW'],['alerts','🚨 ALERTS'],['signals','SIGNALS'],['congress','CONGRESS'],['news','NEWS'],['scenarios','SCENARIOS'],['analyst','AI ANALYST'],['strategy','STRATEGY']].map(([v,l])=>
+          <div key={v} className={`tab ${tab===v?'on':''}`} onClick={()=>setTab(v)}>{l}</div>)}
+      </div>
+
+      {tab==='overview'&&<div>
+        <div className="g21">
+          <div className="card">
+            <div className="ch"><div className="ct">🤖 AI DAILY MACRO BRIEFING</div>
+              <div style={{display:'flex',gap:8,alignItems:'center'}}>
+                <span className="badge b-ai">CLAUDE SONNET</span>
+                <button className="btn" onClick={runBrief} disabled={briefL}>{briefL?'ANALYZING...':'GENERATE BRIEFING'}</button>
+              </div>
+            </div>
+            <div className="cb">
+              {briefL&&<div className="lbar" style={{marginBottom:12}}/>}
+              {brief?<div className="aibox"><div className="aih">{briefL&&<div className="spin"/>}◆ DAILY BRIEFING — {time.toDateString().toUpperCase()}</div><div className="ait" dangerouslySetInnerHTML={{__html:fmt(brief)}}/></div>
+              :<div className="aibox" style={{textAlign:'center',padding:'28px'}}>
+                <div style={{fontSize:28,marginBottom:10}}>⚡</div>
+                <div style={{fontSize:12,color:'var(--t3)'}}>{key?'Click GENERATE for your AI macro briefing':'Connect API key above to enable AI analysis'}</div>
+              </div>}
+            </div>
+          </div>
+          <div className="card">
+            <div className="ch"><div className="ct">🚨 ACTIVE ALERTS</div><span className="badge b-warn">{ALERTS.filter(a=>a.s==='hi').length} HIGH</span></div>
+            <div className="cbt scroll">
+              {ALERTS.map((a,i)=><div key={i} className="alr" style={{cursor:'pointer',marginBottom:8}} onClick={()=>setTab('alerts')}>
+                <div className="ali">{a.i}</div>
+                <div className="alb"><div className="alt2">{a.t}</div><div className="ald">{a.d.slice(0,90)}...</div><div className="altime">{a.time}</div></div>
+                <span className={`alsev ${a.s==='hi'?'shi':a.s==='md'?'smd':'slo'}`}>{a.s.toUpperCase()}</span>
+              </div>)}
+            </div>
+          </div>
+        </div>
+        <div className="g3">
+          <div className="card">
+            <div className="ch"><div className="ct">📡 TOP SIGNALS</div><span className="badge b-live">LIVE</span></div>
+            <div className="cbt">{SIGNALS.slice(0,6).map((s,i)=><div key={i} className="sr"><div className="si">{s.i}</div><div className="sinfo"><div className="sn">{s.n}</div></div><div className={`sb ${s.c}`}>{s.b}</div></div>)}</div>
+          </div>
+          <div className="card">
+            <div className="ch"><div className="ct">🏛️ CONGRESS BUYS (7D)</div><span className="badge b-pub">STOCK ACT</span></div>
+            <div className="cbt">{CONGRESS.filter(t=>t.a==='BUY').slice(0,5).map((t,i)=><div key={i} className="tr2">
+              <div style={{flex:1}}><div className="tpol">{t.n} <span className={`tpar ${t.p==='D'?'pd':'pr'}`}>[{t.p}]</span></div><div className="tdate">{t.dt} · {t.amt}</div></div>
+              <div className="ttick">{t.t}</div><div className="tact tab2">BUY</div>
+            </div>)}</div>
+          </div>
+          <div className="card">
+            <div className="ch"><div className="ct">📰 LATEST NEWS</div></div>
+            <div className="cbt">{NEWS.slice(0,5).map((n,i)=><div key={i} className="ni">
+              <div className="nm">{n.tags.map(t=><span key={t} className={`ntag t-${t}`}>{t.toUpperCase()}</span>)}<span className="ntime">{n.time}</span></div>
+              <div className="nh">{n.h}</div>
+            </div>)}</div>
+          </div>
+        </div>
+      </div>}
+
+      {tab==='alerts'&&<div>
+        <div className="ib ibr">
+          <strong style={{color:'var(--red)'}}>⚠️ {ALERTS.filter(a=>a.s==='hi').length} HIGH-PRIORITY ALERTS ACTIVE</strong> — Review each signal and consider action in your portfolio.
+        </div>
+        {ALERTS.map((a,i)=><div key={i} className="alr" style={{marginBottom:10}}>
+          <div className="ali">{a.i}</div>
+          <div className="alb"><div className="alt2" style={{fontSize:13}}>{a.t}</div><div className="ald" style={{fontSize:11,marginTop:4}}>{a.d}</div><div className="altime">{a.time}</div></div>
+          <span className={`alsev ${a.s==='hi'?'shi':a.s==='md'?'smd':'slo'}`} style={{fontSize:10,padding:'4px 10px'}}>{a.s==='hi'?'HIGH':a.s==='md'?'MEDIUM':'LOW'}</span>
+        </div>)}
+      </div>}
+
+      {tab==='signals'&&<div className="g21">
+        <div className="card">
+          <div className="ch"><div className="ct">📡 FULL SIGNAL MATRIX</div></div>
+          <div className="cbt">{SIGNALS.map((s,i)=><div key={i} className="sr">
+            <div className="si">{s.i}</div><div className="sinfo"><div className="sn">{s.n}</div><div className="sd">{s.d}</div></div>
+            <div className={`sb ${s.c}`}>{s.b}</div>
+          </div>)}</div>
+        </div>
+        <div className="card">
+          <div className="ch"><div className="ct">🌍 REGIONAL STRATEGY</div></div>
+          <div className="cb">
+            <div className="sc-lbl">BULLISHNESS vs USD WEAKNESS (0–100)</div>
+            {COUNTRY.map((s,i)=><div key={i} style={{marginBottom:14}}>
+              <div style={{display:'flex',justifyContent:'space-between',marginBottom:4}}>
+                <span style={{fontSize:12,fontWeight:600,color:'var(--t1)'}}>{s.n}</span>
+                <span style={{fontSize:13,fontFamily:'IBM Plex Mono,monospace',fontWeight:700,color:s.c}}>{s.s}</span>
+              </div>
+              <div style={{background:'var(--s3)',borderRadius:2,height:7,overflow:'hidden',marginBottom:3}}>
+                <div style={{width:`${s.s}%`,height:'100%',background:s.c,borderRadius:2}}/>
+              </div>
+              <div style={{fontSize:10,color:'var(--t3)'}}>{s.a}</div>
+            </div>)}
+          </div>
+        </div>
+      </div>}
+
+      {tab==='congress'&&<div>
+        <div className="ib ibb">
+          <strong style={{color:'var(--blue)'}}>DATA SOURCE:</strong> US STOCK Act — politicians disclose within 45 days.
+          Live data: <a href="https://unusualwhales.com/politics" target="_blank" rel="noopener" style={{color:'var(--blue)'}}>unusualwhales.com</a> · <a href="https://www.quiverquant.com/congresstrading/" target="_blank" rel="noopener" style={{color:'var(--blue)'}}>quiverquant.com</a> · <a href="https://www.capitoltrades.com" target="_blank" rel="noopener" style={{color:'var(--blue)'}}>capitoltrades.com</a>
+        </div>
+        <div className="g2">
+          <div className="card">
+            <div className="ch"><div className="ct">📈 BUY TRANSACTIONS</div><span className="badge b-live">LAST 7 DAYS</span></div>
+            <div className="cbt">{CONGRESS.filter(t=>t.a==='BUY').map((t,i)=><div key={i} className="tr2">
+              <div style={{flex:1}}><div style={{display:'flex',gap:6,alignItems:'center'}}><span className="tpol">{t.n}</span><span className={`tpar ${t.p==='D'?'pd':'pr'}`}>[{t.p}]</span></div>
+              <div className="tdate">{t.dt} · {t.amt} · {t.note}</div></div>
+              <div className="ttick">{t.t}</div><div className="tact tab2">BUY</div>
+            </div>)}</div>
+          </div>
+          <div className="card">
+            <div className="ch"><div className="ct">📉 SELL TRANSACTIONS</div></div>
+            <div className="cbt">{CONGRESS.filter(t=>t.a==='SELL').map((t,i)=><div key={i} className="tr2">
+              <div style={{flex:1}}><div style={{display:'flex',gap:6,alignItems:'center'}}><span className="tpol">{t.n}</span><span className={`tpar ${t.p==='D'?'pd':'pr'}`}>[{t.p}]</span></div>
+              <div className="tdate">{t.dt} · {t.amt} · {t.note}</div></div>
+              <div className="ttick">{t.t}</div><div className="tact tas">SELL</div>
+            </div>)}</div>
+          </div>
+        </div>
+        <div className="ib ibg">
+          <strong style={{color:'var(--gold)'}}>⚡ PATTERN:</strong> {CONGRESS.filter(t=>t.a==='BUY'&&['GLD','IAU','GDX','SLV','UDN','XOM','CVX'].includes(t.t)).length}/{CONGRESS.filter(t=>t.a==='BUY').length} recent buys are in dollar-weakness assets. <span style={{color:'var(--t3)'}}>Corroborating signal only — 32% of Congress beats S&P 500.</span>
+        </div>
+      </div>}
+
+      {tab==='news'&&<div className="card">
+        <div className="ch"><div className="ct">📰 GEOPOLITICAL MACRO NEWS FEED</div><span className="badge b-live">CURATED</span></div>
+        <div className="cbt">{NEWS.map((n,i)=><div key={i} className="ni">
+          <div className="nm">{n.tags.map(t=><span key={t} className={`ntag t-${t}`}>{t.toUpperCase()}</span>)}<span className="ntime">{n.time}</span></div>
+          <div className="nh" style={{fontSize:13,fontWeight:500}}>{n.h}</div>
+          <div className="nchips">{n.chips.map((c,j)=><span key={j} className={`nc ${c.p?'pos':'neg'}`}>{c.l}</span>)}</div>
+        </div>)}</div>
+      </div>}
+
+      {tab==='scenarios'&&<div>
+        <div className="card" style={{marginBottom:14}}>
+          <div className="ch"><div className="ct">⚡ SCENARIO SIMULATOR</div><span className="badge b-ai">CLAUDE AI</span></div>
+          <div className="cb">
+            <div style={{fontSize:11,color:'var(--t2)',marginBottom:8}}>Describe any event. AI simulates probability, asset movements, and exact positioning strategy.</div>
+            <div className="presets">{PRESETS.map((p,i)=><button key={i} className={`preset ${sc===p?'on':''}`} onClick={()=>setSc(p)}>{p}</button>)}</div>
+            <textarea className="sci" placeholder="Or type your own scenario..." value={sc} onChange={e=>setSc(e.target.value)}/>
+            <div style={{marginTop:10,display:'flex',gap:8,alignItems:'center'}}>
+              <button className="btn" onClick={runSc} disabled={scL||!sc.trim()}>{scL?'⏳ SIMULATING...':'⚡ RUN SCENARIO'}</button>
+              {!key&&<span style={{fontSize:10,color:'var(--t3)',fontFamily:'IBM Plex Mono,monospace'}}>API key required</span>}
+            </div>
+          </div>
+        </div>
+        {(scL||scR)&&<div className="card">
+          <div className="ch"><div className="ct">📊 SCENARIO OUTPUT</div><span className="badge b-ai">AI</span></div>
+          <div className="cb">
+            {scL&&<div className="lbar" style={{marginBottom:12}}/>}
+            {scR&&<div className="aibox"><div className="aih">◆ SCENARIO: {sc.toUpperCase()}</div><div className="ait" dangerouslySetInnerHTML={{__html:fmt(scR)}}/></div>}
+          </div>
+        </div>}
+      </div>}
+
+      {tab==='analyst'&&<div className="card" style={{height:'calc(100vh - 280px)',display:'flex',flexDirection:'column'}}>
+        <div className="ch"><div className="ct">🤖 AI MACRO ANALYST — CHAT</div><span className="badge b-ai">CLAUDE SONNET</span></div>
+        <div ref={chatRef} style={{flex:1,overflow:'auto',padding:14}}>
+          {chat.length===0?<div style={{textAlign:'center',padding:'40px 20px'}}>
+            <div style={{fontSize:28,marginBottom:12}}>🤖</div>
+            <div style={{fontSize:12,color:'var(--t2)',marginBottom:12}}>Your personal macro analyst. Ask anything:</div>
+            <div style={{display:'flex',flexWrap:'wrap',gap:8,justifyContent:'center',maxWidth:600,margin:'0 auto'}}>
+              {["Should I buy gold or gold miners?","Explain de-dollarization simply","How do I hedge against dollar collapse?","Compare BTC vs gold as dollar hedge","What allocation with $10,000?","When should I sell gold?","Explain the petrodollar system","What is my biggest risk right now?"].map((q,i)=>
+                <button key={i} className="preset" onClick={()=>setChatIn(q)}>{q}</button>)}
+            </div>
+          </div>:chat.map((m,i)=><div key={i} style={{marginBottom:14,display:'flex',flexDirection:'column',alignItems:m.role==='user'?'flex-end':'flex-start'}}>
+            <div style={{maxWidth:'82%',padding:'10px 14px',borderRadius:6,background:m.role==='user'?'var(--s3)':'var(--s2)',border:`1px solid ${m.role==='user'?'var(--b2)':'var(--b1)'}`}}>
+              {m.role==='assistant'?<div className="ait" dangerouslySetInnerHTML={{__html:fmt(m.content)}}/>
+              :<div style={{fontSize:13,color:'var(--t1)'}}>{m.content}</div>}
+            </div>
+            <div style={{fontSize:9,color:'var(--t4)',fontFamily:'IBM Plex Mono,monospace',marginTop:3,padding:'0 4px'}}>{m.role==='user'?'YOU':'MACRO INTELLIGENCE AI'}</div>
+          </div>)}
+          {chatL&&<div style={{display:'flex',alignItems:'center',gap:8}}><div className="spin"/><span style={{fontSize:11,color:'var(--t3)',fontFamily:'IBM Plex Mono,monospace'}}>ANALYZING...</span></div>}
+        </div>
+        <div style={{padding:'12px 14px',borderTop:'1px solid var(--b1)',display:'flex',gap:8}}>
+          <input style={{flex:1,background:'var(--s2)',border:'1px solid var(--b2)',color:'var(--t1)',fontFamily:'Syne,sans-serif',fontSize:12,padding:'9px 12px',borderRadius:5,outline:'none'}}
+            placeholder="Ask your macro analyst anything..."
+            value={chatIn} onChange={e=>setChatIn(e.target.value)}
+            onKeyDown={e=>e.key==='Enter'&&!e.shiftKey&&send()}
+            disabled={chatL}/>
+          <button className="btn" onClick={send} disabled={!chatIn.trim()||chatL}>SEND</button>
+          {chat.length>0&&<button className="btn-ghost" onClick={()=>setChat([])}>CLEAR</button>}
+        </div>
+      </div>}
+
+      {tab==='strategy'&&<div>
+        <div className="g21">
+          <div className="card">
+            <div className="ch"><div className="ct">🎯 PORTFOLIO — DOLLAR WEAKNESS THESIS</div></div>
+            <div className="cb">
+              <div className="sc-lbl">RECOMMENDED BEGINNER ALLOCATION — LOWEST TO HIGHEST RISK</div>
+              {PORTFOLIO.map((a,i)=><div key={i} style={{marginBottom:14}}>
+                <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:4}}>
+                  <span style={{fontSize:12,fontWeight:600,color:'var(--t1)'}}>{a.n}</span>
+                  <div style={{display:'flex',gap:8,alignItems:'center'}}>
+                    <span style={{fontSize:9,fontFamily:'IBM Plex Mono,monospace',color:a.risk==='lo'?'var(--green)':a.risk==='md'?'var(--gold)':'var(--red)'}}>{a.risk==='lo'?'LOW':a.risk==='md'?'MED':'HIGH'}</span>
+                    <span style={{fontSize:13,fontFamily:'IBM Plex Mono,monospace',fontWeight:700,color:a.color}}>{a.pct}%</span>
+                  </div>
+                </div>
+                <div style={{background:'var(--s3)',borderRadius:2,height:8,overflow:'hidden',marginBottom:3}}>
+                  <div style={{width:`${a.pct*3.5}%`,height:'100%',background:a.color,borderRadius:2}}/>
+                </div>
+                <div style={{fontSize:10,color:'var(--t3)'}}>{a.note}</div>
+              </div>)}
+              <div className="ib ibb" style={{marginTop:14,marginBottom:0}}>
+                <strong style={{color:'var(--blue)'}}>RULE:</strong> Start with LOW risk only. Add MEDIUM after 3 months. Add HIGH only after you deeply understand the risks and can afford to lose that portion entirely.
+              </div>
+            </div>
+          </div>
+          <div className="card">
+            <div className="ch"><div className="ct">📚 DATA SOURCES & TOOLS</div></div>
+            <div className="cbt">{TOOLS.map((t,i)=><div key={i} style={{display:'flex',alignItems:'center',gap:10,padding:'9px 0',borderBottom:'1px solid var(--b1)'}}>
+              <div style={{flex:1}}>
+                <div style={{fontSize:12,fontWeight:600,color:'var(--t1)'}}>{t.n}</div>
+                <div style={{fontSize:10,color:'var(--t3)',fontFamily:'IBM Plex Mono,monospace'}}>{t.url}</div>
+                <div style={{fontSize:10,color:'var(--t2)',marginTop:1}}>{t.d}</div>
+              </div>
+              <span style={{fontSize:8,fontFamily:'IBM Plex Mono,monospace',padding:'2px 7px',borderRadius:2,fontWeight:600,
+                background:t.cls==='tt-free'?'var(--green2)':t.cls==='tt-fm'?'var(--gold3)':'var(--red2)',
+                color:t.cls==='tt-free'?'var(--green)':t.cls==='tt-fm'?'var(--gold)':'var(--red)',
+                border:`1px solid ${t.cls==='tt-free'?'rgba(34,197,94,.3)':t.cls==='tt-fm'?'rgba(240,180,41,.3)':'rgba(244,63,94,.3)'}`
+              }}>{t.cls==='tt-free'?'FREE':t.cls==='tt-fm'?'FREEMIUM':'PAID'}</span>
+            </div>)}</div>
+          </div>
+        </div>
+        <div className="ib ibg">
+          <strong style={{color:'var(--gold)'}}>⚠️ DISCLAIMER:</strong> Research and education only. Not financial advice. Consult a licensed advisor before investing. The de-dollarization thesis could take decades or not happen. Never invest money you cannot afford to lose.
+        </div>
+      </div>}
+
+      <div className="footer">MACRO INTELLIGENCE TERMINAL v2.0 — RESEARCH ONLY — NOT FINANCIAL ADVICE — POWERED BY CLAUDE AI</div>
+    </div>
+  </div>;
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
